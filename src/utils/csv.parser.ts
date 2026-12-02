@@ -1,29 +1,47 @@
-import csv from "csv-parser";
 import fs from "node:fs";
-import { Order } from "../types/order.js";
+import csv from "csv-parser";
 
-export function parseCsv(filePath: string): Promise<Order[]> {
-  return new Promise((resolve, reject) => {
-    const orders: Order[] = [];
+import type { Order } from "../types/order.js";
+import { validateOrderRow } from "./order.validator.js";
 
-    fs.createReadStream(filePath)
-      .pipe(csv())
-      .on("data", (row) => {
-        const order: Order = {
-          order_id: row.order_id?.trim(),
-          customer_id: row.customer_id?.trim(),
-          order_date: new Date(row.order_date),
-          order_amount: row.order_amount?.trim(),
-          status: row.status?.trim(),
-        };
+export async function parseCsv(
+    filePath: string,
+    onBatch: (orders: Order[]) => Promise<void>,
+    batchSize = 500
+) {
+    const batch: Order[] = [];
 
-        orders.push(order);
-      })
-      .on("end", () => {
-        resolve(orders);
-      })
-      .on("error", (error) => {
-        reject(error);
-      });
-  });
+    let totalRows = 0;
+    let invalidRows = 0;
+
+    const stream = fs.createReadStream(filePath).pipe(csv());
+
+    for await (const row of stream) {
+        totalRows++;
+
+        const { order, error } = validateOrderRow(row);
+
+        if (error) {
+            invalidRows++;
+            console.log(`Row ${totalRows}: ${error}`);
+            continue;
+        }
+
+        batch.push(order!);
+
+        if (batch.length === batchSize) {
+            await onBatch([...batch]);
+            batch.length = 0;
+        }
+    }
+
+    if (batch.length > 0) {
+        await onBatch(batch);
+    }
+
+    return {
+        totalRows,
+        validRows: totalRows - invalidRows,
+        invalidRows,
+    };
 }
