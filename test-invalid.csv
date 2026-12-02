@@ -1,0 +1,8 @@
+order_id,customer_id,order_date,order_amount,status
+ORD10001,CUST001,2026-12-01,500.00,completed
+ORD10002,CUST002,invalid-date,300.00,pending
+ORD10003,,2026-12-01,200.00,completed
+ORD10004,CUST004,2026-12-01,invalid,pending
+ORD10005,CUST005,2026-12-01,750.00,completed
+ORD10006,CUST006,2026-12-01,-100.00,pending
+ORD10007,CUST007,2026-12-01,250.00,

@@ -3,6 +3,7 @@ import express from "express";
 import dotenv from "dotenv";
 import path from "node:path";
 import orderRoutes from "./routes/order.route.js";
+import orderQueryRoutes from "./routes/order.query.route.js";
 
 import { connectDatabases, shards } from "./config/database.js";
 
@@ -24,6 +25,7 @@ app.get("/status", (_req, res) => {
 });
 
 app.use("/upload-orders", orderRoutes);
+app.use("/orders", orderQueryRoutes);
 
 app.use((
   error: Error,
