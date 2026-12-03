@@ -2,32 +2,6 @@
 
 Backend assignment built using Node.js, TypeScript, PostgreSQL and Google Cloud Storage.
 
-## **Implemented Assignment Features**
-
-- Node.js application using TypeScript and Express.
-- CSV file upload (supports approximately 10,000 records).
-- Original CSV uploaded to Google Cloud Storage.
-- Google Application Default Credentials (ADC) authentication.
-- Streaming CSV parsing without loading the entire file into memory.
-- Order data validation and invalid-row handling.
-- PostgreSQL schema with appropriate data types, primary keys and indexes.
-- Application-level sharding using `customer_id`.
-- Routing orders to the correct PostgreSQL shard.
-- Batch inserts (500 records per batch).
-- PostgreSQL transactions.
-- Background processing using a separate worker.
-- PostgreSQL-backed job queue.
-- Retry mechanism with exponential backoff (up to 3 attempts).
-- Idempotent inserts to prevent duplicate orders.
-- Error handling and application logging.
-- `POST /upload-orders` endpoint.
-- `GET /orders/:orderId` endpoint.
-- `GET /orders?customerId=` endpoint.
-- Import job status endpoint.
-- Health check endpoint.
-- Dockerized PostgreSQL setup.
-- 10 Unit tests and 2 PostgreSQL integration tests. 
-
 ## Setup
 
 **Install dependencies**
@@ -155,3 +129,29 @@ npm run build
 ## Tech Stack
 
 Node.js · TypeScript · Express · PostgreSQL · Google Cloud Storage · Docker
+
+## **Implemented Assignment Features**
+
+- Node.js application using TypeScript and Express.
+- CSV file upload (supports approximately 10,000 records).
+- Original CSV uploaded to Google Cloud Storage.
+- Google Application Default Credentials (ADC) authentication.
+- Streaming CSV parsing without loading the entire file into memory.
+- Order data validation and invalid-row handling.
+- PostgreSQL schema with appropriate data types, primary keys and indexes.
+- Application-level sharding using `customer_id`.
+- Routing orders to the correct PostgreSQL shard.
+- Batch inserts (500 records per batch).
+- PostgreSQL transactions.
+- Background processing using a separate worker.
+- PostgreSQL-backed job queue.
+- Retry mechanism with exponential backoff (up to 3 attempts).
+- Idempotent inserts to prevent duplicate orders.
+- Error handling and application logging.
+- `POST /upload-orders` endpoint.
+- `GET /orders/:orderId` endpoint.
+- `GET /orders?customerId=` endpoint.
+- Import job status endpoint.
+- Health check endpoint.
+- Dockerized PostgreSQL setup.
+- 10 Unit tests and 2 PostgreSQL integration tests. 
