@@ -27,3 +27,27 @@ export async function uploadToGcs(
 
     return `gs://${bucketName}/${destination}`;
 }
+
+export async function downloadFromGcs(
+    gcsPath: string,
+    destination: string
+) {
+    if (!gcsPath.startsWith("gs://")) {
+        throw new Error("Invalid GCS path");
+    }
+
+    const pathWithoutProtocol = gcsPath.slice(5);
+    const separatorIndex = pathWithoutProtocol.indexOf("/");
+
+    if (separatorIndex === -1) {
+        throw new Error("Invalid GCS object path");
+    }
+
+    const bucketName = pathWithoutProtocol.slice(0, separatorIndex);
+    const objectName = pathWithoutProtocol.slice(separatorIndex + 1);
+
+    await storage
+        .bucket(bucketName)
+        .file(objectName)
+        .download({ destination });
+}
