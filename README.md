@@ -2,8 +2,6 @@
 
 Backend assignment built using Node.js, TypeScript, PostgreSQL and Google Cloud Storage.
 
-Add this section at the very top of your README, before Setup.
-
 ## **Implemented Assignment Features**
 
 - Node.js application using TypeScript and Express.
