@@ -6,6 +6,7 @@ import { unlink } from "node:fs/promises";
 import { uploadToGcs } from "../services/storage.service.js";
 import { importOrdersFromCsv } from "../services/order.import.service.js";
 import { getOrderById, getOrdersByCustomerId } from "../services/order.query.service.js";
+import { logger } from "../utils/logger.js";
 
 const router = Router();
 
@@ -33,7 +34,10 @@ router.post("/", upload.single("file"), async (req, res) => {
     }
 
     try {
-        console.log("Starting order import...");
+        logger.info("Order file upload started", {
+            filename: req.file.originalname,
+            size: req.file.size,
+        });
 
         // Upload original file to GCS
         const gcsPath = await uploadToGcs(
@@ -41,10 +45,12 @@ router.post("/", upload.single("file"), async (req, res) => {
             req.file.originalname
         );
 
+        logger.info("File uploaded to GCS", { gcsPath });
+
         // Parse CSV and insert orders into PostgreSQL
         const result = await importOrdersFromCsv(req.file.path);
 
-        console.log("Order import completed:", result);
+        logger.info("Order import completed", { ...result });
 
         res.status(200).json({
             success: true,
@@ -54,7 +60,7 @@ router.post("/", upload.single("file"), async (req, res) => {
         });
 
     } catch (error) {
-        console.error("Order import failed:", error);
+        logger.error("Order import failed", { error });
 
         res.status(500).json({
             success: false,

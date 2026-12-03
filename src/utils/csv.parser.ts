@@ -3,6 +3,7 @@ import csv from "csv-parser";
 
 import type { Order } from "../types/order.js";
 import { validateOrderRow } from "./order.validator.js";
+import { logger } from "./logger.js";
 
 export async function parseCsv(
     filePath: string,
@@ -23,7 +24,7 @@ export async function parseCsv(
 
         if (error) {
             invalidRows++;
-            console.log(`Row ${totalRows}: ${error}`);
+            logger.warn(`Invalid CSV row ${totalRows}`, { error });
             continue;
         }
 

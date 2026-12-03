@@ -1,6 +1,7 @@
 import type { Pool } from "pg";
 import type { Order } from "../types/order.js";
 import { getShard } from "./shrad.service.js";
+import { logger } from "../utils/logger.js";
 
 export async function insertOrders(orders: Order[]) {
 
@@ -20,7 +21,7 @@ export async function insertOrders(orders: Order[]) {
     let insertedRows = 0;
 
     // Insert each group in one batch
-    for (const group of groups.values()) {
+    for (const [shardIndex, group] of groups.entries()) {
         const values: (string | Date)[] = [];
 
         const rows = group.orders.map((order, index) => {
@@ -54,16 +55,42 @@ export async function insertOrders(orders: Order[]) {
 
             await client.query("COMMIT");
 
-            insertedRows += result.rowCount ?? 0;
+            const batchInserted = result.rowCount ?? 0;
+            insertedRows += batchInserted;
+
+            logger.info("Database batch inserted successfully", {
+                shardIndex,
+                batchSize: group.orders.length,
+                insertedRows: batchInserted,
+                skippedRows: group.orders.length - batchInserted,
+            });
 
         } catch (error) {
-            await client.query("ROLLBACK");
+            await client.query("ROLLBACK").catch((rollbackError) => {
+                logger.error("Transaction rollback failed", {
+                    shardIndex,
+                    error: rollbackError,
+                });
+            });
+
+            logger.error("Database batch insert failed", {
+                shardIndex,
+                batchSize: group.orders.length,
+                error,
+            });
+
             throw error;
 
         } finally {
             client.release();
         }
     }
+
+    logger.info("Order batch processing completed", {
+        totalOrders: orders.length,
+        insertedRows,
+        skippedRows: orders.length - insertedRows,
+    });
 
     return insertedRows;
 }
